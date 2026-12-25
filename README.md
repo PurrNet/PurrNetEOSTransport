@@ -1,50 +1,36 @@
-# PurrNet EOS Transport
+# EOS Transport for PurrNet Lion
 
-[Epic Online Services](https://dev.epicgames.com/en-US/services) P2P transport for [PurrNet](https://purrnet.dev/). Drop it on your `NetworkManager` and PurrNet rides on top of EOS. No relay to host, no extra glue.
+[Epic Online Services](https://dev.epicgames.com/en-US/services) peer-to-peer transport for [PurrNet Lion](https://github.com/PurrNet/PurrNet). No relay to host.
 
 ## Install
 
-Easiest path: open **Tools / PurrNet / PurrNet Packages** and hit install on EOS Transport. One click and you're done.
+1. In Unity, open **Tools > PurrNet > PurrNet Packages** and install **EOS Transport**. Or add it by git URL in the Package Manager:
 
-If you'd rather pull it in by hand, open Unity's Package Manager, click **Add package from git URL**, and paste one of these.
+   ```
+   https://github.com/PurrNet/PurrNetEOSTransport.git?path=/Assets/EOSTransport#release
+   ```
 
-Stable:
+2. Add the [PlayEveryWare EOS Plugin](https://github.com/PlayEveryWare/eos_plugin_for_unity_upm) by git URL. The transport only compiles once it's in:
 
-```
-https://github.com/PurrNet/PurrNetEOSTransport.git?path=/Assets/EOSTransport#release
-```
+   ```
+   https://github.com/PlayEveryWare/eos_plugin_for_unity_upm.git
+   ```
 
-Latest in-development:
+3. Enter your Epic product credentials under **Tools > EOS Plugin > EOS Configuration**.
 
-```
-https://github.com/PurrNet/PurrNetEOSTransport.git?path=/Assets/EOSTransport#dev
-```
+For the development version, use `#dev` instead of `#release`.
 
-You can also pin to a specific tag with `#v1.0.0` (or whatever the latest tag is) instead of a branch.
+## Use
 
-You'll also need the [PlayEveryWare EOS Plugin](https://github.com/PlayEveryWare/eos_plugin_for_unity_upm). Same flow, Package Manager, **Add package from git URL**:
+1. Add `EOSTransport` to your `NetworkManager`.
+2. Set the same `socketName` on every player. Any text works.
+3. On clients, set `remoteProductUserId` to the host's EOS Product User ID.
+4. Call `StartServer()` to host or `StartClient()` to join.
 
-```
-https://github.com/PlayEveryWare/eos_plugin_for_unity_upm.git
-```
+A host can also call `StartClient()` on the same `NetworkManager`. That connection stays in-process and skips EOS.
 
-That gives you the EOS SDK and `EOSManager`. The transport's runtime code is gated by a `versionDefine` on `com.playeveryware.eos`, so it only compiles once the plugin is in.
+## Links
 
-Then set up your Epic dev account and product credentials under **Tools / EOS Plugin / EOS Configuration**.
+[Transports](https://purrnet.dev/docs/systems-and-modules/transports) · [Discord](https://discord.gg/HnNKdkq9ta) · [MIT license](./LICENSE)
 
-## Usage
-
-1. Add the `EOSTransport` component to your `NetworkManager`.
-2. Set `socketName` (any string, both peers just need to agree on it).
-3. On the client, set `remoteProductUserId` to the host's EOS Product User ID before connecting.
-4. `NetworkManager.StartServer()` to host, `NetworkManager.StartClient()` to join.
-
-If you call `StartClient()` on the same `NetworkManager` that's already hosting, it short-circuits to in-process delivery instead of going through EOS. Host loopback, no extra wiring.
-
-## Attribution
-
-Forked from [`quentinleon/PurrNetEOSTransport`](https://github.com/quentinleon/PurrNetEOSTransport) (MIT, © 2025 Quentin Leon) and rewritten with an `EOSPeer` abstraction, a fragmentation queue with `LimitExceeded` backpressure, host loopback, channel-to-reliability mapping, and notification-handle cleanup. Both copyright lines live in [`LICENSE`](./LICENSE).
-
-## License
-
-MIT. See [`LICENSE`](./LICENSE).
+Forked from [`quentinleon/PurrNetEOSTransport`](https://github.com/quentinleon/PurrNetEOSTransport) (MIT, © 2025 Quentin Leon) and rewritten.
